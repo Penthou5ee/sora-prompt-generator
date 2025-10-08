@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sora 2 Prompt Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #F5F5F5;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .bg-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background: 
+                repeating-linear-gradient(
+                    25deg,
+                    #00CED1 0px,
+                    #00CED1 15px,
+                    #FF1493 15px,
+                    #FF1493 30px,
+                    #9370DB 30px,
+                    #9370DB 45px,
+                    #00CED1 45px,
+                    #00CED1 60px,
+                    #FF1493 60px,
+                    #FF1493 75px
+                ),
+                repeating-linear-gradient(
+                    155deg,
+                    transparent 0px,
+                    transparent 10px,
+                    rgba(255, 255, 255, 0.1) 10px,
+                    rgba(255, 255, 255, 0.1) 11px
+                );
+            animation: slidePattern 20s linear infinite;
+        }
+
+        @keyframes slidePattern {
+            0% { background-position: 0 0, 0 0; }
+            100% { background-position: 100px 100px, 50px 50px; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            margin: 50px auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        select {
+            cursor: pointer;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            margin-top: 20px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .output-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border: 2px dashed #667eea;
+            display: none;
+        }
+
+        .output-section.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .output-title {
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .generated-prompt {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            line-height: 1.8;
+            color: #333;
+            font-size: 1.05em;
+            margin-bottom: 15px;
+        }
+
+        .copy-btn {
+            padding: 10px 20px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s ease;
+        }
+
+        .copy-btn:hover {
+            background: #218838;
+            transform: scale(1.05);
+        }
+
+        .copy-btn.copied {
+            background: #00CED1;
+        }
+
+        .hint {
+            font-size: 0.9em;
+            color: #666;
+            font-style: italic;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-pattern"></div>
+    
+    <div class="container">
+        <h1>🎬 Sora 2 Prompt Generator</h1>
+        <p class="subtitle">Fill in the blanks to create the perfect AI video prompt!</p>
+
+        <div class="form-group">
+            <label for="subject">Main Subject/Character:</label>
+            <input type="text" id="subject" placeholder="e.g., a golden retriever, an astronaut, a vintage car">
+            <p class="hint">What or who is the focus of your video?</p>
+        </div>
+
+        <div class="form-group">
+            <label for="action">Action/Activity:</label>
+            <input type="text" id="action" placeholder="e.g., running through a field, exploring a cave, dancing">
+            <p class="hint">What is happening in the scene?</p>
+        </div>
+
+        <div class="form-group">
+            <label for="setting">Setting/Location:</label>
+            <input type="text" id="setting" placeholder="e.g., a futuristic city, a cozy cabin, underwater coral reef">
+            <p class="hint">Where does this take place?</p>
+        </div>
+
+        <div class="form-group">
+            <label for="timeOfDay">Time of Day:</label>
+            <select id="timeOfDay">
+                <option value="">Select time...</option>
+                <option value="sunrise">Sunrise</option>
+                <option value="morning">Morning</option>
+                <option value="midday">Midday</option>
+                <option value="golden hour">Golden Hour</option>
+                <option value="sunset">Sunset</option>
+                <option value="dusk">Dusk</option>
+                <option value="night">Night</option>
+                <option value="midnight">Midnight</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="mood">Mood/Atmosphere:</label>
+            <select id="mood">
+                <option value="">Select mood...</option>
+                <option value="serene and peaceful">Serene and Peaceful</option>
+                <option value="energetic and vibrant">Energetic and Vibrant</option>
+                <option value="dramatic and intense">Dramatic and Intense</option>
+                <option value="mysterious and ethereal">Mysterious and Ethereal</option>
+                <option value="whimsical and playful">Whimsical and Playful</option>
+                <option value="melancholic and nostalgic">Melancholic and Nostalgic</option>
+                <option value="epic and cinematic">Epic and Cinematic</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="cameraMovement">Camera Movement:</label>
+            <select id="cameraMovement">
+                <option value="">Select camera movement...</option>
+                <option value="slow push in">Slow Push In</option>
+                <option value="smooth tracking shot">Smooth Tracking Shot</option>
+                <option value="aerial drone shot">Aerial Drone Shot</option>
+                <option value="static wide shot">Static Wide Shot</option>
+                <option value="handheld following">Handheld Following</option>
+                <option value="sweeping pan">Sweeping Pan</option>
+                <option value="orbiting around">Orbiting Around</option>
+                <option value="crane shot rising up">Crane Shot Rising Up</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="visualStyle">Visual Style:</label>
+            <select id="visualStyle">
+                <option value="">Select visual style...</option>
+                <option value="photorealistic">Photorealistic</option>
+                <option value="cinematic film">Cinematic Film</option>
+                <option value="animated 3D">Animated 3D</option>
+                <option value="vintage film grain">Vintage Film Grain</option>
+                <option value="neon cyberpunk">Neon Cyberpunk</option>
+                <option value="watercolor painting">Watercolor Painting</option>
+                <option value="documentary style">Documentary Style</option>
+                <option value="dreamlike surreal">Dreamlike Surreal</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="additionalDetails">Additional Details (optional):</label>
+            <textarea id="additionalDetails" rows="3" placeholder="e.g., particles in the air, reflections in water, specific colors..."></textarea>
+            <p class="hint">Any extra visual details or special elements?</p>
+        </div>
+
+        <button class="btn" onclick="generatePrompt()">✨ Generate Sora 2 Prompt</button>
+
+        <div class="output-section" id="outputSection">
+            <div class="output-title">🎥 Your Sora 2 Prompt:</div>
+            <div class="generated-prompt" id="generatedPrompt"></div>
+            <button class="copy-btn" onclick="copyPrompt()">📋 Copy to Clipboard</button>
+        </div>
+    </div>
+
+    <script>
+        function generatePrompt() {
+            var subject = document.getElementById('subject').value;
+            var action = document.getElementById('action').value;
+            var setting = document.getElementById('setting').value;
+            var timeOfDay = document.getElementById('timeOfDay').value;
+            var mood = document.getElementById('mood').value;
+            var cameraMovement = document.getElementById('cameraMovement').value;
+            var visualStyle = document.getElementById('visualStyle').value;
+            var additionalDetails = document.getElementById('additionalDetails').value;
+
+            if (!subject || !action || !setting || !timeOfDay || !mood || !cameraMovement || !visualStyle) {
+                alert('Please fill in all required fields!');
+                return;
+            }
+
+            var prompt = 'A ' + visualStyle + ' video showing ' + subject + ' ' + action + ' in ' + setting + ' during ' + timeOfDay + '. The scene has a ' + mood + ' atmosphere. Camera: ' + cameraMovement + '.';
+            
+            if (additionalDetails.trim()) {
+                prompt += ' ' + additionalDetails.trim();
+            }
+
+            prompt += ' High quality, professional cinematography, detailed and immersive.';
+
+            document.getElementById('generatedPrompt').textContent = prompt;
+            document.getElementById('outputSection').classList.add('show');
+            document.getElementById('outputSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function copyPrompt() {
+            var prompt = document.getElementById('generatedPrompt').textContent;
+            navigator.clipboard.writeText(prompt).then(function() {
+                var btn = document.querySelector('.copy-btn');
+                btn.textContent = '✓ Copied!';
+                btn.classList.add('copied');
+                
+                setTimeout(function() {
+                    btn.textContent = '📋 Copy to Clipboard';
+                    btn.classList.remove('copied');
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>
